@@ -49,6 +49,25 @@ const initialForm: FormData = {
   description: "",
 };
 
+const benefits = [
+  {
+    icon: "🔒",
+    title: "100% Confidential",
+  },
+  {
+    icon: "⚡",
+    title: "24h Response Time",
+  },
+  {
+    icon: "🎯",
+    title: "Custom Solution",
+  },
+  {
+    icon: "💬",
+    title: "Free Consultation",
+  },
+];
+
 export default function ErpSection() {
   const [step, setStep] = useState<number>(1);
   const [form, setForm] = useState<FormData>(initialForm);
@@ -56,7 +75,9 @@ export default function ErpSection() {
   const [submitted, setSubmitted] = useState<boolean>(false);
 
   const updateField = (
-    e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+    e: ChangeEvent<
+      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    >
   ) => {
     const { name, value } = e.target;
 
@@ -127,7 +148,8 @@ export default function ErpSection() {
 
   return (
     <section className="min-h-screen bg-[#f8f9fc] px-4 pb-20 pt-10 sm:px-6">
-      {/* Heading */}
+
+      {/* PAGE HEADING */}
       <div className="mx-auto max-w-4xl text-center">
         <h1 className="bg-gradient-to-r from-blue-600 to-indigo-700 bg-clip-text text-3xl font-bold tracking-tight text-transparent sm:text-5xl">
           ERP Requirement Form <span>🚀</span>
@@ -139,9 +161,10 @@ export default function ErpSection() {
         </p>
       </div>
 
-      {/* Progress Steps */}
+      {/* PROGRESS STEPS */}
       <div className="mx-auto mt-14 max-w-5xl">
         <div className="relative grid grid-cols-3">
+
           <div className="absolute left-[16.66%] right-[16.66%] top-6 h-1 bg-gray-200" />
 
           <div
@@ -180,8 +203,9 @@ export default function ErpSection() {
         <div className="mt-6 h-1 bg-gray-200" />
       </div>
 
-      {/* Form Card */}
+      {/* FORM CARD */}
       <div className="mx-auto mt-5 max-w-5xl rounded-xl bg-white p-6 shadow-[0_4px_30px_rgba(0,0,0,0.06)] sm:p-10">
+
         {submitted ? (
           <div className="py-16 text-center">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100 text-3xl text-green-600">
@@ -215,7 +239,8 @@ export default function ErpSection() {
           </div>
         ) : (
           <form onSubmit={handleSubmit}>
-            {/* STEP 1: BASIC INFORMATION */}
+
+            {/* STEP 1 - BASIC INFORMATION */}
             {step === 1 && (
               <section>
                 <div className="mb-8 flex items-center gap-3">
@@ -229,10 +254,12 @@ export default function ErpSection() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-x-7 gap-y-7 md:grid-cols-2">
+
                   <div>
                     <label className={labelClass}>
                       Company Name <span className="text-red-500">*</span>
                     </label>
+
                     <input
                       required
                       className={inputClass}
@@ -247,6 +274,7 @@ export default function ErpSection() {
                     <label className={labelClass}>
                       Contact Person <span className="text-red-500">*</span>
                     </label>
+
                     <input
                       required
                       className={inputClass}
@@ -261,6 +289,7 @@ export default function ErpSection() {
                     <label className={labelClass}>
                       Mobile Number <span className="text-red-500">*</span>
                     </label>
+
                     <input
                       required
                       className={inputClass}
@@ -275,6 +304,7 @@ export default function ErpSection() {
 
                   <div>
                     <label className={labelClass}>Email Address</label>
+
                     <input
                       className={inputClass}
                       type="email"
@@ -287,6 +317,7 @@ export default function ErpSection() {
 
                   <div className="md:col-span-2">
                     <label className={labelClass}>Address</label>
+
                     <input
                       className={inputClass}
                       name="address"
@@ -298,6 +329,7 @@ export default function ErpSection() {
 
                   <div>
                     <label className={labelClass}>Industry Type</label>
+
                     <select
                       className={inputClass}
                       name="industry"
@@ -317,6 +349,7 @@ export default function ErpSection() {
 
                   <div>
                     <label className={labelClass}>Company Size</label>
+
                     <select
                       className={inputClass}
                       name="companySize"
@@ -331,11 +364,12 @@ export default function ErpSection() {
                       <option>500+ Employees</option>
                     </select>
                   </div>
+
                 </div>
               </section>
             )}
 
-            {/* STEP 2: MODULES */}
+            {/* STEP 2 - MODULES */}
             {step === 2 && (
               <section>
                 <div className="mb-8 flex items-center gap-3">
@@ -381,6 +415,7 @@ export default function ErpSection() {
                     <label className={labelClass}>
                       Other Module Details
                     </label>
+
                     <input
                       className={inputClass}
                       name="otherModule"
@@ -393,7 +428,7 @@ export default function ErpSection() {
               </section>
             )}
 
-            {/* STEP 3: PROJECT DETAILS */}
+            {/* STEP 3 - PROJECT DETAILS */}
             {step === 3 && (
               <section>
                 <div className="mb-8 flex items-center gap-3">
@@ -407,8 +442,10 @@ export default function ErpSection() {
                 </div>
 
                 <div className="space-y-7">
+
                   <div>
                     <label className={labelClass}>Estimated Budget</label>
+
                     <select
                       className={inputClass}
                       name="budget"
@@ -427,6 +464,7 @@ export default function ErpSection() {
 
                   <div>
                     <label className={labelClass}>Expected Timeline</label>
+
                     <select
                       className={inputClass}
                       name="timeline"
@@ -457,19 +495,21 @@ export default function ErpSection() {
                       placeholder="Tell us about your business process and what you expect from the ERP system..."
                     />
                   </div>
+
                 </div>
               </section>
             )}
 
-            {/* Error Message */}
+            {/* ERROR MESSAGE */}
             {error && (
               <p className="mt-6 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">
                 {error}
               </p>
             )}
 
-            {/* Navigation Buttons */}
+            {/* NAVIGATION BUTTONS */}
             <div className="mt-10 flex flex-col-reverse justify-between gap-4 border-t border-gray-100 pt-7 sm:flex-row">
+
               {step > 1 ? (
                 <button
                   type="button"
@@ -498,10 +538,34 @@ export default function ErpSection() {
                   Submit Requirement →
                 </button>
               )}
+
             </div>
           </form>
         )}
       </div>
+
+      {/* BENEFITS SECTION */}
+      <div className="mx-auto mt-8 max-w-6xl bg-[#f8f9fc] px-4 py-8 sm:px-6">
+        <div className="grid grid-cols-2 gap-y-8 md:grid-cols-4 md:gap-4">
+
+          {benefits.map((benefit) => (
+            <div
+              key={benefit.title}
+              className="flex flex-col items-center justify-center text-center"
+            >
+              <span className="mb-4 text-4xl leading-none">
+                {benefit.icon}
+              </span>
+
+              <p className="text-base font-medium text-gray-700 sm:text-lg">
+                {benefit.title}
+              </p>
+            </div>
+          ))}
+
+        </div>
+      </div>
+
     </section>
   );
 }

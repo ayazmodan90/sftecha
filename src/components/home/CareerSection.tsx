@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, ChangeEvent } from "react";
 
 export default function CareerSection() {
   const [expanded, setExpanded] = useState(true);
@@ -16,9 +16,7 @@ export default function CareerSection() {
     ctc: "",
   });
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
 
     setApplication((prev) => ({
@@ -41,8 +39,26 @@ export default function CareerSection() {
   const inputClass =
     "h-[60px] w-full min-w-0 rounded-xl border border-gray-200 bg-transparent px-5 text-base text-gray-700 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
 
+  const benefits = [
+    {
+      icon: "🏆",
+      title: "Competitive Benefits",
+      description: "flexible hours, remote options",
+    },
+    {
+      icon: "🚀",
+      title: "Growth Opportunities",
+      description: "Continuous learning and career advancement",
+    },
+    {
+      icon: "👥",
+      title: "Great Culture",
+      description: "Collaborative environment and team events",
+    },
+  ];
+
   return (
-    <section className="min-h-screen bg-[#fbfcff] px-5 pb-24 pt-10 sm:px-8">
+    <section className="min-h-screen bg-[#fbfcff] px-5 pb-16 pt-10 sm:px-8">
 
       {/* PAGE HEADING */}
       <div className="mx-auto max-w-5xl text-center">
@@ -135,7 +151,6 @@ export default function CareerSection() {
 
           {/* JOB INFORMATION */}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-x-3 gap-y-3 text-sm text-gray-500 sm:text-base">
-
             <div className="flex flex-wrap items-center gap-4">
 
               {/* LOCATION */}
@@ -189,7 +204,6 @@ export default function CareerSection() {
           {/* EXPANDED JOB DETAILS */}
           {expanded && (
             <div className="mt-6 border-t border-gray-100 pt-5">
-
               <h3 className="text-lg font-bold text-gray-700">
                 Job Description
               </h3>
@@ -201,7 +215,6 @@ export default function CareerSection() {
 
               {/* APPLICATION FORM */}
               <div className="mt-7 rounded-xl bg-[#f8f9fc] p-4 sm:p-5">
-
                 <h3 className="mb-5 text-lg font-bold text-gray-700">
                   Apply for this position
                 </h3>
@@ -221,7 +234,7 @@ export default function CareerSection() {
                     </p>
 
                     <p className="mt-2 text-xs text-gray-500">
-                      Frontend demo: connect an API to receive applications.
+                      Connect an API to receive and store actual applications.
                     </p>
 
                     <button
@@ -243,8 +256,6 @@ export default function CareerSection() {
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit}>
-
-                    {/* INPUT GRID */}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
 
                       {/* FULL NAME */}
@@ -258,7 +269,7 @@ export default function CareerSection() {
                         className={inputClass}
                       />
 
-                      {/* MOBILE NUMBER */}
+                      {/* MOBILE */}
                       <input
                         required
                         type="tel"
@@ -292,7 +303,7 @@ export default function CareerSection() {
                         className={inputClass}
                       />
 
-                      {/* LAST CTC */}
+                      {/* CTC */}
                       <input
                         type="text"
                         name="ctc"
@@ -301,7 +312,6 @@ export default function CareerSection() {
                         placeholder="Last CTC (Optional)"
                         className={`${inputClass} sm:col-span-2`}
                       />
-
                     </div>
 
                     {/* APPLY BUTTON */}
@@ -311,15 +321,45 @@ export default function CareerSection() {
                     >
                       Apply Now
                     </button>
-
                   </form>
                 )}
               </div>
             </div>
           )}
+        </div>
+      </div>
+
+      {/* WHY JOIN SAF TECH SECTION */}
+      <div className="mx-auto mt-14 max-w-[1538px] rounded-[20px] border border-[#dce7f8] bg-gradient-to-r from-[#eff6ff] to-[#f0f2ff] px-5 py-9 sm:px-10 sm:py-10">
+
+        <h2 className="text-center text-2xl font-bold text-gray-800 sm:text-[30px]">
+          Why Join SAF TECH?
+        </h2>
+
+        <div className="mx-auto mt-8 grid max-w-5xl grid-cols-1 gap-9 md:grid-cols-3 md:gap-8">
+
+          {benefits.map((benefit) => (
+            <div
+              key={benefit.title}
+              className="flex flex-col items-center text-center"
+            >
+              <span className="text-3xl leading-none sm:text-4xl">
+                {benefit.icon}
+              </span>
+
+              <h3 className="mt-4 text-lg font-bold text-gray-700 sm:text-xl">
+                {benefit.title}
+              </h3>
+
+              <p className="mt-3 max-w-xs text-sm leading-6 text-gray-600 sm:text-base">
+                {benefit.description}
+              </p>
+            </div>
+          ))}
 
         </div>
       </div>
+
     </section>
   );
 }

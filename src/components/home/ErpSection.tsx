@@ -68,6 +68,7 @@ export default function ErpSection() {
   const [form, setForm] = useState<FormData>(initialForm);
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const update = (name: TextField, value: string) => {
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -120,8 +121,8 @@ export default function ErpSection() {
       }
 
       if (
-        form.email &&
-        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)
+        form.email.trim() &&
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())
       ) {
         setError("Please enter a valid email address.");
         return;
@@ -138,24 +139,55 @@ export default function ErpSection() {
   };
 
   const previousStep = () => {
+    if (submitting) return;
+
     setError("");
     setStep((prev) => Math.max(prev - 1, 1));
     scrollToProgress();
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  // FIREBASE API SUBMISSION
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (submitting) return;
 
     if (step < 3) {
       nextStep();
       return;
     }
 
-    // Demo only. Connect an API to save real submissions.
-    console.log("ERP Requirement:", form);
-    setSubmitted(true);
     setError("");
-    scrollToProgress();
+    setSubmitting(true);
+
+    try {
+      const response = await fetch("/api/erp-requirements", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(form),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message || "Submission failed. Please try again."
+        );
+      }
+
+      setSubmitted(true);
+      scrollToProgress();
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const inputClass =
@@ -190,6 +222,7 @@ export default function ErpSection() {
             <span className="shrink-0 text-[23px] leading-none">
               {item.icon}
             </span>
+
             <span className="text-[16px] leading-[1.4] text-[#253244]">
               {item.name}
             </span>
@@ -201,6 +234,7 @@ export default function ErpSection() {
 
   return (
     <section className="min-h-screen bg-[#f7f8fa] px-4 pb-10 pt-8 sm:px-6">
+
       {/* PAGE HEADING */}
       <div className="mx-auto max-w-[960px] text-center">
         <h1 className="text-[36px] font-bold leading-tight text-[#3045ef] sm:text-[56px]">
@@ -259,14 +293,20 @@ export default function ErpSection() {
 
       {/* MAIN FORM CARD */}
       <div className="mx-auto mt-4 max-w-[955px] rounded-[16px] bg-[#fafafa] p-5 shadow-[0_5px_25px_rgba(0,0,0,0.08)] sm:p-[35px]">
+
         {submitted ? (
           <div className="py-10 text-center">
+            <div className="mx-auto mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-green-100 text-4xl text-green-600">
+              ✓
+            </div>
+
             <h2 className="text-2xl font-bold text-[#1e293b]">
-              Form Completed
+              Requirement Submitted Successfully!
             </h2>
 
             <p className="mt-3 text-gray-600">
-              Demo mode: connect an API to receive submissions.
+              Your ERP requirement has been saved successfully.
+              Our team will contact you soon.
             </p>
 
             <button
@@ -277,6 +317,8 @@ export default function ErpSection() {
                 setStep(1);
                 setSubmitted(false);
                 setError("");
+                setSubmitting(false);
+                scrollToProgress();
               }}
             >
               Submit Another Response
@@ -284,6 +326,7 @@ export default function ErpSection() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} noValidate>
+
             {/* STEP 1: BASIC INFORMATION */}
             {step === 1 && (
               <>
@@ -291,19 +334,23 @@ export default function ErpSection() {
                   <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[#dbeafe] text-[23px] font-bold text-[#2563eb]">
                     1
                   </span>
+
                   <h2 className="text-[25px] font-bold text-[#1e293b]">
                     Basic Information
                   </h2>
                 </div>
 
                 <div className="grid grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-2">
+
                   <label className={labelClass}>
                     Company Name <span className="text-red-500">*</span>
                     <input
                       className={inputClass}
                       placeholder="Enter company name"
                       value={form.companyName}
-                      onChange={(e) => update("companyName", e.target.value)}
+                      onChange={(e) =>
+                        update("companyName", e.target.value)
+                      }
                     />
                   </label>
 
@@ -313,7 +360,9 @@ export default function ErpSection() {
                       className={inputClass}
                       placeholder="Full name"
                       value={form.contactPerson}
-                      onChange={(e) => update("contactPerson", e.target.value)}
+                      onChange={(e) =>
+                        update("contactPerson", e.target.value)
+                      }
                     />
                   </label>
 
@@ -394,15 +443,17 @@ export default function ErpSection() {
             {step === 2 && (
               <>
                 <div className="mb-[25px] flex items-center gap-3">
-                  <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[#dbeafe] text-[24px] font-bold text-[#2563eb]">
+                  <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[#dbeafe] text-[24px] font-bold text-[#2563eb]">
                     2
                   </span>
+
                   <h2 className="text-[24px] font-bold leading-tight text-[#1e293b] sm:text-[27px]">
                     Required Modules &amp; Features
                   </h2>
                 </div>
 
                 <div className="grid grid-cols-1 gap-x-[26px] gap-y-[24px] md:grid-cols-2">
+
                   <label className={labelClass}>
                     Number of Employees
                     <input
@@ -433,7 +484,9 @@ export default function ErpSection() {
                       className={inputClass}
                       placeholder="e.g., Tally, SAP, Custom software"
                       value={form.currentSoftware}
-                      onChange={(e) => update("currentSoftware", e.target.value)}
+                      onChange={(e) =>
+                        update("currentSoftware", e.target.value)
+                      }
                     />
                   </label>
                 </div>
@@ -443,6 +496,7 @@ export default function ErpSection() {
                     <span className="text-[23px]">📦</span>
                     Required Modules
                   </h3>
+
                   {renderOptions(modules, "modules")}
                 </div>
 
@@ -451,6 +505,7 @@ export default function ErpSection() {
                     <span className="text-[23px]">⚡</span>
                     Required Features
                   </h3>
+
                   {renderOptions(features, "features")}
                 </div>
               </>
@@ -460,22 +515,26 @@ export default function ErpSection() {
             {step === 3 && (
               <>
                 <div className="mb-[25px] flex items-center gap-3">
-                  <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-[#dbeafe] text-[23px] font-bold text-[#2563eb]">
+                  <span className="flex h-[34px] w-[34px] items-center justify-center rounded-full bg-[#dbeafe] text-[23px] font-bold text-[#2563eb]">
                     3
                   </span>
+
                   <h2 className="text-[27px] font-bold leading-tight text-[#1e293b]">
                     Project Details
                   </h2>
                 </div>
 
                 <div className="grid grid-cols-1 gap-x-[26px] gap-y-[26px] md:grid-cols-2">
+
                   <label className={labelClass}>
                     Expected Launch Date
                     <input
                       type="date"
                       className={inputClass}
                       value={form.launchDate}
-                      onChange={(e) => update("launchDate", e.target.value)}
+                      onChange={(e) =>
+                        update("launchDate", e.target.value)
+                      }
                     />
                   </label>
 
@@ -502,7 +561,9 @@ export default function ErpSection() {
                       className={`${inputClass} h-[130px] resize-y py-4`}
                       placeholder="Describe your specific requirements, pain points, or any special features you need..."
                       value={form.description}
-                      onChange={(e) => update("description", e.target.value)}
+                      onChange={(e) =>
+                        update("description", e.target.value)
+                      }
                     />
                   </label>
 
@@ -512,19 +573,23 @@ export default function ErpSection() {
                       className={`${inputClass} h-[105px] resize-y py-4`}
                       placeholder="Any other information you'd like to share..."
                       value={form.additionalNotes}
-                      onChange={(e) => update("additionalNotes", e.target.value)}
+                      onChange={(e) =>
+                        update("additionalNotes", e.target.value)
+                      }
                     />
                   </label>
                 </div>
 
                 {/* COMPLETE PROJECT SUMMARY */}
                 <div className="mt-[40px] rounded-[14px] border border-[#d4e4f4] bg-gradient-to-r from-[#eaf4fc] to-[#e8ecf8] p-[26px]">
+
                   <h3 className="mb-[22px] flex items-center gap-[12px] text-[20px] font-bold text-[#1e293b]">
                     <span className="text-[25px]">📋</span>
                     Complete Project Summary
                   </h3>
 
                   <div className="grid grid-cols-1 gap-x-[24px] gap-y-[14px] text-[15px] leading-[1.4] text-[#334155] md:grid-cols-2">
+
                     <div>
                       <p>Company Details:</p>
                       <p>🏢 {form.companyName || "Not specified"}</p>
@@ -598,6 +663,7 @@ export default function ErpSection() {
               </>
             )}
 
+            {/* ERROR MESSAGE */}
             {error && (
               <p
                 role="alert"
@@ -610,10 +676,12 @@ export default function ErpSection() {
             {/* THIRD STEP BUTTONS */}
             {step === 3 ? (
               <div className="mt-[34px] flex flex-wrap items-center justify-between gap-4 border-t border-[#e1e1e1] pt-[25px]">
+
                 <button
                   type="button"
+                  disabled={submitting}
                   onClick={previousStep}
-                  className="inline-flex items-center gap-3 rounded-[9px] bg-[#eef0f2] px-[26px] py-[14px] text-[16px] text-[#334155] transition hover:bg-[#e2e5e9]"
+                  className="inline-flex items-center gap-3 rounded-[9px] bg-[#eef0f2] px-[26px] py-[14px] text-[16px] text-[#334155] transition hover:bg-[#e2e5e9] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <svg
                     width="18"
@@ -631,20 +699,26 @@ export default function ErpSection() {
 
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-3 rounded-[9px] bg-gradient-to-r from-[#00b53d] to-[#00865f] px-[34px] py-[15px] text-[16px] font-medium text-white shadow-md transition hover:brightness-110"
+                  disabled={submitting}
+                  className="inline-flex items-center justify-center gap-3 rounded-[9px] bg-gradient-to-r from-[#00b53d] to-[#00865f] px-[34px] py-[15px] text-[16px] font-medium text-white shadow-md transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Submit Requirement with All Details
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    aria-hidden="true"
-                  >
-                    <path d="m5 12 4 4L19 6" />
-                  </svg>
+                  {submitting
+                    ? "Submitting..."
+                    : "Submit Requirement with All Details"}
+
+                  {!submitting && (
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      aria-hidden="true"
+                    >
+                      <path d="m5 12 4 4L19 6" />
+                    </svg>
+                  )}
                 </button>
               </div>
             ) : (
@@ -659,6 +733,7 @@ export default function ErpSection() {
                     {step === 1
                       ? "Next: Modules & Features"
                       : "Next: Project Details"}
+
                     <svg
                       width="18"
                       height="18"
@@ -713,6 +788,7 @@ export default function ErpSection() {
               <span className="mb-3 text-[36px]">
                 {benefit.icon}
               </span>
+
               <p className="text-[17px] text-[#334155]">
                 {benefit.title}
               </p>
